@@ -1,0 +1,139 @@
+table FactSales
+
+	column RowID
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: RowID
+
+	column OrderID
+		dataType: string
+		summarizeBy: none
+		sourceColumn: OrderID
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+	column ShipDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: ShipDate
+
+	column CustomerID
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column ProductID
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: ProductID
+
+	column GeographyKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: GeographyKey
+
+	column ShipModeKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ShipModeKey
+
+	column Sales
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: Sales
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column Discount
+		dataType: double
+		summarizeBy: average
+		sourceColumn: Discount
+
+	column Profit
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: Profit
+
+	column ShipDelayDays
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: ShipDelayDays
+
+	column DiscountBand =
+			SWITCH(
+			    TRUE(),
+			    FactSales[Discount] = 0, "0% (No Discount)",
+			    FactSales[Discount] <= 0.20, "1% - 20%",
+			    FactSales[Discount] <= 0.40, "21% - 40%",
+			    "> 40%"
+			)
+		dataType: string
+		summarizeBy: none
+
+	partition FactSales = m
+		mode: import
+		source =
+			let
+			    Source = Stg_Superstore,
+			    MergedGeo = Table.NestedJoin(
+			        Source,
+			        {"Country", "Region", "State", "City", "Postal Code"},
+			        Table.Buffer(DimGeography),
+			        {"Country", "Region", "State", "City", "PostalCode"},
+			        "GeoTable",
+			        JoinKind.LeftOuter
+			    ),
+			    ExpandedGeo = Table.ExpandTableColumn(MergedGeo, "GeoTable", {"GeographyKey"}, {"GeographyKey"}),
+			    MergedShip = Table.NestedJoin(
+			        ExpandedGeo,
+			        {"Ship Mode"},
+			        Table.Buffer(DimShipMode),
+			        {"ShipMode"},
+			        "ShipTable",
+			        JoinKind.LeftOuter
+			    ),
+			    ExpandedShip = Table.ExpandTableColumn(MergedShip, "ShipTable", {"ShipModeKey"}, {"ShipModeKey"}),
+			    SelectedFactCols = Table.SelectColumns(
+			        ExpandedShip,
+			        {
+			            "Row ID", "Order ID", "Order Date", "Ship Date",
+			            "Customer ID", "Product ID", "GeographyKey", "ShipModeKey",
+			            "Sales", "Quantity", "Discount", "Profit"
+			        }
+			    ),
+			    RenamedCols = Table.RenameColumns(SelectedFactCols, {
+			        {"Row ID", "RowID"},
+			        {"Order ID", "OrderID"},
+			        {"Order Date", "OrderDate"},
+			        {"Ship Date", "ShipDate"},
+			        {"Customer ID", "CustomerID"},
+			        {"Product ID", "ProductID"}
+			    }),
+			    AddedShipDelay = Table.AddColumn(
+			        RenamedCols,
+			        "ShipDelayDays",
+			        each Duration.Days([ShipDate] - [OrderDate]),
+			        Int64.Type
+			    )
+			in
+			    AddedShipDelay

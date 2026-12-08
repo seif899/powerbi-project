@@ -1,0 +1,91 @@
+table _Measures
+
+	measure 'Total Sales' = SUM(FactSales[Sales])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Financial KPIs
+
+	measure 'Total Profit' = SUM(FactSales[Profit])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Financial KPIs
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Sales], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 1. Financial KPIs
+
+	measure 'Total Quantity' = SUM(FactSales[Quantity])
+		formatString: #,0
+		displayFolder: 1. Financial KPIs
+
+	measure 'Average Discount' = AVERAGE(FactSales[Discount])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 1. Financial KPIs
+
+	measure 'Average Order Value' = DIVIDE([Total Sales], [Total Orders], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Financial KPIs
+
+	measure 'Monthly Average Sales' = AVERAGEX(VALUES(DimDate[YearMonth]), [Total Sales])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Financial KPIs
+
+	measure 'Total Orders' = DISTINCTCOUNT(FactSales[OrderID])
+		formatString: #,0
+		displayFolder: 2. Order & Customer KPIs
+
+	measure 'Total Customers' = DISTINCTCOUNT(FactSales[CustomerID])
+		formatString: #,0
+		displayFolder: 2. Order & Customer KPIs
+
+	measure 'Sales per Customer' = DIVIDE([Total Sales], [Total Customers], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 2. Order & Customer KPIs
+
+	measure 'Sales Previous Year' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DimDate[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 3. Time Intelligence
+
+	measure 'Sales YoY Growth %' =
+		VAR PrevSales = [Sales Previous Year]
+		RETURN
+		DIVIDE([Total Sales] - PrevSales, PrevSales, BLANK())
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 3. Time Intelligence
+
+	measure 'Profit Previous Year' = CALCULATE([Total Profit], SAMEPERIODLASTYEAR(DimDate[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 3. Time Intelligence
+
+	measure 'Profit YoY Growth %' =
+		VAR PrevProfit = [Profit Previous Year]
+		RETURN
+		DIVIDE([Total Profit] - PrevProfit, ABS(PrevProfit), BLANK())
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 3. Time Intelligence
+
+	measure 'Top Product by Sales' = MAXX(TOPN(1, VALUES(DimProduct[ProductName]), [Total Sales], DESC), DimProduct[ProductName])
+		displayFolder: 4. Top-N & Shipping
+
+	measure 'Top Category by Sales' = MAXX(TOPN(1, VALUES(DimProduct[Category]), [Total Sales], DESC), DimProduct[Category])
+		displayFolder: 4. Top-N & Shipping
+
+	measure 'Top Region by Sales' = MAXX(TOPN(1, VALUES(DimGeography[Region]), [Total Sales], DESC), DimGeography[Region])
+		displayFolder: 4. Top-N & Shipping
+
+	measure 'Total Sales by Ship Date' = CALCULATE([Total Sales], USERELATIONSHIP(FactSales[ShipDate], DimDate[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 4. Top-N & Shipping
+
+	measure 'Avg Ship Delay (Days)' = AVERAGE(FactSales[ShipDelayDays])
+		formatString: 0.0
+		displayFolder: 4. Top-N & Shipping
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = DATATABLE("Placeholder", STRING, {{""}})

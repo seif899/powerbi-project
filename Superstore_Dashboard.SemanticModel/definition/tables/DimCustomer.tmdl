@@ -1,0 +1,30 @@
+table DimCustomer
+
+	column CustomerID
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column CustomerName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	partition DimCustomer = m
+		mode: import
+		source =
+			let
+			    Source = Stg_Superstore,
+			    SelectedCols = Table.SelectColumns(Source, {"Customer ID", "Customer Name", "Segment"}),
+			    DistinctCustomers = Table.Distinct(SelectedCols, {"Customer ID"}),
+			    RenamedCols = Table.RenameColumns(DistinctCustomers, {
+			        {"Customer ID", "CustomerID"},
+			        {"Customer Name", "CustomerName"}
+			    })
+			in
+			    RenamedCols

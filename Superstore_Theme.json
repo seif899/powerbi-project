@@ -1,0 +1,56 @@
+{
+  "name": "Superstore Executive BI",
+  "dataColors": [
+    "#1B365D",
+    "#008080",
+    "#E68A00",
+    "#5B6B7C",
+    "#D9534F",
+    "#2E8B57",
+    "#4A90D9",
+    "#8E6C8A"
+  ],
+  "background": "#F4F6F9",
+  "foreground": "#1F2937",
+  "tableAccent": "#1B365D",
+  "good": "#008080",
+  "neutral": "#E68A00",
+  "bad": "#D9534F",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E5E7EB" } },
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "#1B365D" } },
+            "fontSize": 12,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F4F6F9" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

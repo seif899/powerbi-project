@@ -1,0 +1,36 @@
+table DimProduct
+
+	column ProductID
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductID
+
+	column ProductName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	column SubCategory
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SubCategory
+
+	partition DimProduct = m
+		mode: import
+		source =
+			let
+			    Source = Stg_Superstore,
+			    SelectedCols = Table.SelectColumns(Source, {"Product ID", "Product Name", "Category", "Sub-Category"}),
+			    DistinctProducts = Table.Distinct(SelectedCols, {"Product ID"}),
+			    RenamedCols = Table.RenameColumns(DistinctProducts, {
+			        {"Product ID", "ProductID"},
+			        {"Product Name", "ProductName"},
+			        {"Sub-Category", "SubCategory"}
+			    })
+			in
+			    RenamedCols

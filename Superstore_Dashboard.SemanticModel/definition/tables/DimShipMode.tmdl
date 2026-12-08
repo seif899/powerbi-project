@@ -1,0 +1,25 @@
+table DimShipMode
+
+	column ShipModeKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ShipModeKey
+
+	column ShipMode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ShipMode
+
+	partition DimShipMode = m
+		mode: import
+		source =
+			let
+			    Source = Stg_Superstore,
+			    SelectedCols = Table.SelectColumns(Source, {"Ship Mode"}),
+			    DistinctShipModes = Table.Distinct(SelectedCols, {"Ship Mode"}),
+			    AddedShipKey = Table.AddIndexColumn(DistinctShipModes, "ShipModeKey", 1, 1, Int64.Type),
+			    RenamedCols = Table.RenameColumns(AddedShipKey, {{"Ship Mode", "ShipMode"}})
+			in
+			    RenamedCols

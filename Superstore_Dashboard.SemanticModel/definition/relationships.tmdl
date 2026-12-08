@@ -1,0 +1,24 @@
+relationship Rel_FactSales_OrderDate
+	fromColumn: FactSales.OrderDate
+	toColumn: DimDate.Date
+
+relationship Rel_FactSales_ShipDate
+	isActive: false
+	fromColumn: FactSales.ShipDate
+	toColumn: DimDate.Date
+
+relationship Rel_FactSales_Customer
+	fromColumn: FactSales.CustomerID
+	toColumn: DimCustomer.CustomerID
+
+relationship Rel_FactSales_Product
+	fromColumn: FactSales.ProductID
+	toColumn: DimProduct.ProductID
+
+relationship Rel_FactSales_Geography
+	fromColumn: FactSales.GeographyKey
+	toColumn: DimGeography.GeographyKey
+
+relationship Rel_FactSales_ShipMode
+	fromColumn: FactSales.ShipModeKey
+	toColumn: DimShipMode.ShipModeKey

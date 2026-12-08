@@ -1,0 +1,49 @@
+table DimGeography
+
+	column GeographyKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: GeographyKey
+
+	column Country
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+	column City
+		dataType: string
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+	column PostalCode
+		dataType: string
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: PostalCode
+
+	partition DimGeography = m
+		mode: import
+		source =
+			let
+			    Source = Stg_Superstore,
+			    SelectedCols = Table.SelectColumns(Source, {"Country", "Region", "State", "City", "Postal Code"}),
+			    DistinctGeo = Table.Distinct(SelectedCols, {"Country", "Region", "State", "City", "Postal Code"}),
+			    AddedGeoKey = Table.AddIndexColumn(DistinctGeo, "GeographyKey", 1, 1, Int64.Type),
+			    RenamedCols = Table.RenameColumns(AddedGeoKey, {{"Postal Code", "PostalCode"}})
+			in
+			    RenamedCols
